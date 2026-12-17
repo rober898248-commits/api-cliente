@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  USER
+
+  @@map("user_role")
+}
+
+model User {
+  id           Int      @id(map: "pk_users") @default(autoincrement())
+  name         String
+  email        String   @unique(map: "uq_users_email")
+  passwordHash String   @map("password_hash")
+  role         Role     @default(USER)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Client {
+  id        Int      @id(map: "pk_clients") @default(autoincrement())
+  nombre    String   @map("name")
+  correo    String   @unique(map: "uq_clients_email") @map("email")
+  celular   String   @map("phone")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([nombre], map: "idx_clients_name")
+  @@map("clients")
+}
